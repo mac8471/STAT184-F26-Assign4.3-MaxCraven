@@ -1,0 +1,4 @@
+There are 2 folders and 3 files in the main repository folder.
+Code is one folder and contains 2 files, .gitkeep and 4.1 take 2, this contains all coding files in the repositry
+data is the other folder, it contains 2 files, .gitkeep and berkeley_dataset, this is the dataset that aligns with the code in the code file
+the other files in the main repository folder ARE .gitattributes, .gitignore and README
