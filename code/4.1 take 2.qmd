@@ -1,0 +1,270 @@
+---
+title: "Assignment 4.1 - Vehicle Fuel Efficiency Analysis"
+format:
+  pdf:
+    toc: true
+    number-sections: true
+    fig-pos: "H"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+# Introduction
+
+This report examines the relationship between vehicle characteristics and fuel efficiency using the built-in `mtcars` dataset in R.
+
+The dataset contains information about 32 vehicles, including fuel efficiency, weight, horsepower, and number of cylinders.
+
+**The main objectives of this analysis are:**
+
+- Examine overall fuel efficiency.
+- Investigate the relationship between vehicle weight and MPG.
+- Compare fuel efficiency across different cylinder counts.
+
+## Historical Context of Automobiles
+
+Automobile technology has developed significantly over time, with improvements in vehicle design, engine performance, and fuel efficiency.
+
+The historical vehicle in @fig-historical-car illustrates an earlier stage of automobile development. Although this vehicle is not part of the `mtcars` dataset, it provides context for understanding how automobiles have evolved.
+
+![A historical 1926 Ford Model T roadster photographed from the side, showing its black body, open passenger compartment, and narrow wheels.](vehicle_history.jpg){#fig-historical-car fig-cap="1926 Ford Model T Roadster (National Museum of American History, 1926)" width="75%"}
+
+Modern vehicle characteristics, including weight and cylinder count, are investigated in the following sections to understand their relationships with fuel efficiency.
+
+# Data Preparation
+
+## Loading the Required Packages
+
+The `tidyverse` package provides tools for data manipulation and visualization.
+
+```{r}
+#| label: load-packages
+
+# Load the packages required for analysis
+library(tidyverse)
+```
+
+## Loading and Examining the Dataset
+
+```{r}
+#| label: load-data
+
+# Load the built-in mtcars dataset
+data(mtcars)
+
+# Store the dataset in a variable
+cars_data <- mtcars
+
+# Examine the dataset structure
+str(cars_data)
+```
+
+The dataset contains `r nrow(cars_data)` vehicles and `r ncol(cars_data)` variables.
+
+# Exploratory Data Analysis
+
+## Summary Statistics
+
+The following table summarizes fuel efficiency across the vehicles.
+
+```{r}
+#| label: calculate-summary
+
+# Calculate descriptive statistics for MPG
+summary_stats <- cars_data %>%
+  summarise(
+    Count = n(),
+    Minimum = min(mpg),
+    Maximum = max(mpg),
+    Mean = mean(mpg),
+    Median = median(mpg),
+    Standard_Deviation = sd(mpg)
+  )
+```
+
+```{r}
+#| label: tbl-summary
+#| tbl-cap: "Summary Statistics for Vehicle Fuel Efficiency"
+#| echo: true
+
+# Display the summary statistics
+knitr::kable(
+  summary_stats,
+  digits = 2
+)
+```
+
+As shown in @tbl-summary, the average fuel efficiency is **`r round(mean(cars_data$mpg), 2)` MPG**.
+
+The median fuel efficiency is `r median(cars_data$mpg)` MPG.
+
+## Vehicle Weight and Fuel Efficiency
+
+@fig-weight-mpg displays the relationship between vehicle weight and miles per gallon.
+
+```{r}
+#| label: fig-weight-mpg
+#| fig-cap: "Relationship Between Vehicle Weight and Fuel Efficiency"
+#| fig-alt: "Scatterplot displaying vehicle weight on the horizontal axis and miles per gallon on the vertical axis. Points and a downward-sloping regression line show that heavier vehicles generally have lower fuel efficiency."
+#| fig-width: 7
+#| fig-height: 4.5
+#| fig-pos: "H"
+
+# Create the scatterplot
+ggplot(cars_data, aes(x = wt, y = mpg)) +
+  geom_point(color = "blue", size = 3) +
+  geom_smooth(
+    method = "lm",
+    se = FALSE,
+    color = "red"
+  ) +
+  labs(
+    x = "Vehicle Weight (1000 lbs)",
+    y = "Miles Per Gallon"
+  ) +
+  theme_minimal()
+```
+
+### Interpretation of the Scatterplot
+
+As illustrated in @fig-weight-mpg, there is a *negative relationship* between vehicle weight and fuel efficiency.
+
+Heavier vehicles generally achieve lower MPG values, while lighter vehicles tend to have higher fuel efficiency.
+
+The downward-sloping regression line reinforces this relationship.
+
+# Comparing Fuel Efficiency by Engine Size
+
+## Average MPG by Number of Cylinders
+
+The following analysis compares fuel efficiency among vehicles with four, six, and eight cylinders.
+
+```{r}
+#| label: cylinder-summary
+
+# Group vehicles by the number of cylinders
+cylinder_summary <- cars_data %>%
+  group_by(cyl) %>%
+  summarise(
+    Count = n(),
+    Average_MPG = mean(mpg),
+    Median_MPG = median(mpg),
+    .groups = "drop"
+  )
+```
+
+```{r}
+#| label: tbl-cylinders
+#| tbl-cap: "Average Fuel Efficiency by Number of Cylinders"
+
+# Display the summary table
+knitr::kable(
+  cylinder_summary,
+  digits = 2
+)
+```
+
+As shown in @tbl-cylinders, vehicles with fewer cylinders generally have higher average MPG values.
+
+## Visualization of Average MPG
+
+@fig-cylinder-mpg compares average fuel efficiency across cylinder categories.
+
+```{r}
+#| label: fig-cylinder-mpg
+#| fig-cap: "Average Fuel Efficiency by Number of Cylinders"
+#| fig-alt: "Bar chart comparing average miles per gallon for four-cylinder, six-cylinder, and eight-cylinder vehicles. Four-cylinder vehicles have the highest average fuel efficiency, and eight-cylinder vehicles have the lowest."
+#| fig-width: 7
+#| fig-height: 4.5
+#| fig-pos: "H"
+
+# Create a bar chart of average fuel efficiency
+ggplot(
+  cylinder_summary,
+  aes(x = factor(cyl), y = Average_MPG)
+) +
+  geom_col(fill = "steelblue") +
+  labs(
+    x = "Number of Cylinders",
+    y = "Average Miles Per Gallon"
+  ) +
+  theme_minimal()
+```
+
+### Interpretation of the Bar Chart
+
+As shown in @fig-cylinder-mpg, vehicles with four cylinders have the highest average fuel efficiency.
+
+Four-cylinder vehicles achieve an average of **`r round(mean(cars_data$mpg[cars_data$cyl == 4]), 2)` MPG**.
+
+Eight-cylinder vehicles achieve an average of **`r round(mean(cars_data$mpg[cars_data$cyl == 8]), 2)` MPG**.
+
+These findings suggest that vehicles with fewer cylinders tend to be more fuel-efficient.
+
+# Conclusion
+
+This analysis examined the relationship between fuel efficiency and vehicle characteristics.
+
+The main findings are:
+
+1. **Vehicle weight:** Heavier vehicles generally achieve lower fuel efficiency.
+2. **Cylinder count:** Vehicles with fewer cylinders tend to have higher average MPG.
+3. **Overall patterns:** Both weight and cylinder count are associated with fuel efficiency differences.
+
+The results suggest that vehicle characteristics are important considerations when examining fuel consumption.
+
+However, the relationships identified do not necessarily establish causation.
+
+# Additional Information
+
+Further information about the dataset is available through the [official R documentation for mtcars](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/mtcars.html).
+
+
+# References
+
+National Museum of American History. (1926). *1926 Ford Model T roadster* [Photograph]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:1926_Ford_Model_T_roadster.jpg
+
+R Core Team. (n.d.). *mtcars: Motor trend car road tests*. R Documentation. https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/mtcars.html
+
+
+# Code Appendix
+
+This appendix contains the R code used to perform the data analysis, calculate summary statistics, and generate visualizations throughout the report.
+
+The code is provided to make the analysis reproducible and allow readers to examine the methods used.
+
+## Complete R Code
+
+```{r}
+#| label: appendix-code
+#| ref.label: ["load-packages", "load-data", "calculate-summary", "tbl-summary", "fig-weight-mpg", "cylinder-summary", "tbl-cylinders", "fig-cylinder-mpg"]
+#| echo: true
+#| eval: false
+#| warning: false
+#| message: false
+```
+
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Running Code
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+1 + 1
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).
